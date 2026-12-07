@@ -102,29 +102,29 @@ export function RoomImageArranger<T extends RoomImageItem = RoomImageItem>({
   const remainingCount = Math.max(0, images.length - 5);
 
   return (
-    <Card className="rounded-2xl border-border/60 shadow-sm overflow-hidden">
-      <CardHeader className="pb-3 border-b border-border/40">
+    <Card className="w-full max-w-full rounded-2xl border-border/60 shadow-sm overflow-hidden">
+      <CardHeader className="p-3.5 sm:p-4 pb-3 border-b border-border/40">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <CardTitle className="text-base font-semibold flex items-center gap-2">
-              <ImageIcon className="h-4 w-4 text-muted-foreground" />
-              Room Photos
+              <ImageIcon className="h-4 w-4 text-primary shrink-0" />
+              <span>Room Photos</span>
             </CardTitle>
             <CardDescription className="text-xs mt-0.5">
               Drag to reorder. Position 1 is the cover photo, 2–5 fill the grid.
             </CardDescription>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center flex-wrap gap-2 w-full sm:w-auto justify-between sm:justify-end shrink-0">
             <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-auto">
-              <TabsList className="h-8">
-                <TabsTrigger value="arrange" className="text-xs px-3 h-7 gap-1.5">
+              <TabsList className="h-8 bg-muted/60">
+                <TabsTrigger value="arrange" className="text-xs px-2.5 sm:px-3 h-7 gap-1">
                   <ArrowUpDown className="h-3.5 w-3.5" />
-                  Arrange
+                  <span>Arrange</span>
                 </TabsTrigger>
-                <TabsTrigger value="preview" className="text-xs px-3 h-7 gap-1.5">
+                <TabsTrigger value="preview" className="text-xs px-2.5 sm:px-3 h-7 gap-1">
                   <Eye className="h-3.5 w-3.5" />
-                  Preview
+                  <span>Preview</span>
                 </TabsTrigger>
               </TabsList>
             </Tabs>
@@ -138,13 +138,13 @@ export function RoomImageArranger<T extends RoomImageItem = RoomImageItem>({
                 disabled={uploading}
                 className="hidden"
               />
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:bg-muted text-foreground text-xs font-medium transition-colors">
+              <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-border bg-background hover:bg-muted text-foreground text-xs font-medium transition-colors">
                 {uploading ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
                 ) : (
-                  <UploadCloud className="h-3.5 w-3.5" />
+                  <UploadCloud className="h-3.5 w-3.5 text-primary" />
                 )}
-                Upload
+                <span>Upload</span>
               </span>
             </label>
           </div>
@@ -167,7 +167,7 @@ export function RoomImageArranger<T extends RoomImageItem = RoomImageItem>({
         )}
       </CardHeader>
 
-      <CardContent className="pt-4 space-y-4">
+      <CardContent className="p-3.5 sm:p-4 space-y-4">
         {images.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border/60 p-10 text-center text-muted-foreground text-xs space-y-2">
             <UploadCloud className="h-8 w-8 mx-auto opacity-40" />

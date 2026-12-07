@@ -115,12 +115,12 @@ export function PropertySwitcher() {
                     className={cn(
                       "relative h-5 w-5 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-muted/40 transition-all",
                       isActive
-                        ? "ring-2 ring-emerald-500 ring-offset-1 ring-offset-sidebar"
+                        ? "ring-2 ring-sky-500 ring-offset-1 ring-offset-sidebar"
                         : "border border-border/60 opacity-80"
                     )}
                   >
                     {isSwitching ? (
-                      <Loader2 className="h-3 w-3 animate-spin text-emerald-500" />
+                      <Loader2 className="h-3 w-3 animate-spin text-sky-500" />
                     ) : property.image ? (
                       <img
                         src={property.image}
@@ -137,7 +137,7 @@ export function PropertySwitcher() {
                   </span>
 
                   {isSwitching && (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-500 shrink-0 ml-auto" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-500 shrink-0 ml-auto" />
                   )}
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -151,7 +151,7 @@ export function PropertySwitcher() {
                 onClick={handleAddProperty}
                 className="cursor-pointer text-muted-foreground hover:text-foreground"
               >
-                <div className="h-5 w-5 rounded-full border border-dashed border-muted-foreground/50 flex items-center justify-center shrink-0 group-hover/menu-button:border-emerald-500 group-hover/menu-button:text-emerald-500 transition-colors">
+                <div className="h-5 w-5 rounded-full border border-dashed border-muted-foreground/50 flex items-center justify-center shrink-0 group-hover/menu-button:border-sky-500 group-hover/menu-button:text-sky-500 transition-colors">
                   <Plus className="h-3 w-3" />
                 </div>
                 <span className="truncate">

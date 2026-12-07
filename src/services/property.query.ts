@@ -5,6 +5,9 @@ import {
   addVendorProperty,
   switchVendorProperty,
   getActiveProperty,
+  requestPropertyTransfer,
+  getMyPropertyTransfers,
+  cancelPropertyTransfer,
 } from "./property.service";
 
 export const useVendorProperties = () => {
@@ -59,6 +62,36 @@ export const useAddProperty = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vendor-properties"] });
       queryClient.invalidateQueries({ queryKey: ["current_user"] });
+    },
+  });
+};
+
+export const useMyPropertyTransfers = () => {
+  return useQuery({
+    queryKey: ["vendor-property-transfers"],
+    queryFn: getMyPropertyTransfers,
+    staleTime: 15000,
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const useRequestPropertyTransfer = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: requestPropertyTransfer,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["vendor-property-transfers"] });
+      queryClient.invalidateQueries({ queryKey: ["vendor-properties"] });
+    },
+  });
+};
+
+export const useCancelPropertyTransfer = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: cancelPropertyTransfer,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["vendor-property-transfers"] });
     },
   });
 };

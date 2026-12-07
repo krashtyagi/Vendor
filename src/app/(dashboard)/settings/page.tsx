@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
   Building,
@@ -59,6 +59,11 @@ import {
 import { AiDescriptionButton } from "@/components/ai-description-button";
 import { AdvertisementBannerSection } from "./_components/advertisement-banner-section";
 import { HotelImageArranger, HotelImageItem } from "./_components/hotel-image-arranger";
+import { BankSettingsSection } from "./_components/bank-settings-section";
+import { PropertyTransferSection } from "./_components/property-transfer-modal";
+import { useVendorProfileStatus } from "@/hooks/use-vendor-profile-status";
+import { CompleteProfilePrompt } from "@/components/complete-profile-prompt";
+import { CreditCard, ArrowRightLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Dynamically import Leaflet LocationMap with SSR disabled
@@ -160,11 +165,43 @@ function SectionSaveButton({
 
 export default function PropertySettingsPage() {
   const { uploadFile } = useAuthStore();
+  const { isResolved, hasNoProperty } = useVendorProfileStatus();
 
   const [loading, setLoading] = useState(true);
+  const [propertyMissing, setPropertyMissing] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [uploadingImages, setUploadingImages] = useState(false);
+
+  const [activeSettingsTab, setActiveSettingsTab] = useState("overview");
+  const settingsTabsRef = useRef<HTMLDivElement>(null);
+
+  // Sync active tab from URL ?tab=... (e.g., /settings?tab=bank)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get("tab");
+    const validTabs = ["overview", "location", "photos", "amenities", "banner", "bank", "transfers"];
+    if (tabParam && validTabs.includes(tabParam)) {
+      setActiveSettingsTab(tabParam);
+    } else if (hasNoProperty && activeSettingsTab === "overview") {
+      setActiveSettingsTab("bank");
+    }
+  }, [hasNoProperty]);
+
+  // Auto-scroll active tab into view internally within tabs container without shifting page
+  useEffect(() => {
+    if (!settingsTabsRef.current) return;
+    const activeEl = settingsTabsRef.current.querySelector<HTMLElement>('[data-state="active"]');
+    if (activeEl) {
+      const container = settingsTabsRef.current;
+      const targetScroll = activeEl.offsetLeft - (container.clientWidth - activeEl.clientWidth) / 2;
+      container.scrollTo({
+        left: Math.max(0, targetScroll),
+        behavior: "smooth",
+      });
+    }
+  }, [activeSettingsTab]);
 
   // Per-section saving states
   const [savingDescription, setSavingDescription] = useState(false);
@@ -289,9 +326,15 @@ export default function PropertySettingsPage() {
         setAmenities(d.amenities || []);
         setLocationHistory(d.locationHistory || []);
         setAdImage(d.advertisementImage || null);
+        setPropertyMissing(false);
       }
     } catch (err: any) {
-      toast.error(err.response?.data?.message || err.message || "Failed to load property settings");
+      const msg = String(err.response?.data?.message || err.message || "");
+      if (msg.toLowerCase().includes("property listing not found") || err.response?.status === 404) {
+        setPropertyMissing(true);
+      } else {
+        toast.error(msg || "Failed to load property settings");
+      }
     } finally {
       setLoading(false);
     }
@@ -597,30 +640,33 @@ export default function PropertySettingsPage() {
       </div>
 
       {/* ── Segmented Pill Tabs Navigation (No Overlapping Rows) ── */}
-      <Tabs defaultValue="overview" className="w-full space-y-6">
-        <div className="w-full overflow-x-auto pb-1 scrollbar-none -mx-1 px-1">
-          <TabsList className="inline-flex sm:flex w-full min-w-max sm:min-w-0 items-center justify-start sm:justify-between h-auto p-1.5 bg-muted/40 dark:bg-zinc-800/40 backdrop-blur-md rounded-2xl border border-border/60 gap-1.5">
+      <Tabs value={activeSettingsTab} onValueChange={setActiveSettingsTab} className="w-full max-w-full space-y-6">
+        <div
+          ref={settingsTabsRef}
+          className="w-full max-w-full overflow-x-auto pb-1 scrollbar-hide no-scrollbar touch-pan-x -mx-1 px-1 sm:mx-0 sm:px-0"
+        >
+          <TabsList className="inline-flex sm:flex w-auto min-w-full sm:min-w-0 items-center justify-start sm:justify-between !h-auto p-1 bg-muted/40 dark:bg-zinc-800/40 backdrop-blur-md rounded-xl sm:rounded-2xl border border-border/60 gap-1">
             <TabsTrigger
               value="overview"
-              className="rounded-xl py-2.5 px-3.5 sm:px-4 text-xs font-semibold gap-2 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
+              className="rounded-lg sm:rounded-xl py-2 px-3 sm:px-3.5 text-xs font-semibold gap-1.5 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
             >
-              <Building className="h-4 w-4 text-primary" />
+              <Building className="h-3.5 w-3.5 text-primary" />
               <span>Overview</span>
             </TabsTrigger>
 
             <TabsTrigger
               value="location"
-              className="rounded-xl py-2.5 px-3.5 sm:px-4 text-xs font-semibold gap-2 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
+              className="rounded-lg sm:rounded-xl py-2 px-3 sm:px-3.5 text-xs font-semibold gap-1.5 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
             >
-              <MapPin className="h-4 w-4 text-primary" />
+              <MapPin className="h-3.5 w-3.5 text-primary" />
               <span>Location & GPS</span>
             </TabsTrigger>
 
             <TabsTrigger
               value="photos"
-              className="rounded-xl py-2.5 px-3.5 sm:px-4 text-xs font-semibold gap-2 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
+              className="rounded-lg sm:rounded-xl py-2 px-3 sm:px-3.5 text-xs font-semibold gap-1.5 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
             >
-              <UploadCloud className="h-4 w-4 text-primary" />
+              <UploadCloud className="h-3.5 w-3.5 text-primary" />
               <span>Photos</span>
               {images.length > 0 && (
                 <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-primary/15 text-primary">
@@ -631,9 +677,9 @@ export default function PropertySettingsPage() {
 
             <TabsTrigger
               value="amenities"
-              className="rounded-xl py-2.5 px-3.5 sm:px-4 text-xs font-semibold gap-2 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
+              className="rounded-lg sm:rounded-xl py-2 px-3 sm:px-3.5 text-xs font-semibold gap-1.5 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
             >
-              <Sparkles className="h-4 w-4 text-primary" />
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
               <span>Amenities</span>
               {amenities.length > 0 && (
                 <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-primary/15 text-primary">
@@ -644,14 +690,37 @@ export default function PropertySettingsPage() {
 
             <TabsTrigger
               value="banner"
-              className="rounded-xl py-2.5 px-3.5 sm:px-4 text-xs font-semibold gap-2 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
+              className="rounded-lg sm:rounded-xl py-2 px-3 sm:px-3.5 text-xs font-semibold gap-1.5 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
             >
-              <Tag className="h-4 w-4 text-primary" />
+              <Tag className="h-3.5 w-3.5 text-primary" />
               <span>Promo Banner</span>
+            </TabsTrigger>
+
+            <TabsTrigger
+              value="bank"
+              className="rounded-lg sm:rounded-xl py-2 px-3 sm:px-3.5 text-xs font-semibold gap-1.5 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
+            >
+              <CreditCard className="h-3.5 w-3.5 text-primary" />
+              <span>Bank &amp; Payouts</span>
+            </TabsTrigger>
+
+            <TabsTrigger
+              value="transfers"
+              className="rounded-lg sm:rounded-xl py-2 px-3 sm:px-3.5 text-xs font-semibold gap-1.5 shrink-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-border/60 transition-all duration-200 cursor-pointer"
+            >
+              <ArrowRightLeft className="h-3.5 w-3.5 text-primary" />
+              <span>Transfers</span>
             </TabsTrigger>
           </TabsList>
         </div>
 
+        {(propertyMissing || (isResolved && hasNoProperty)) &&
+        ["overview", "location", "photos", "amenities", "banner"].includes(activeSettingsTab) ? (
+          <div className="pt-2">
+            <CompleteProfilePrompt variant="page" className="min-h-[420px] py-4" />
+          </div>
+        ) : (
+          <>
         {/* ── 1. Property Overview Tab ─────────────────────────── */}
         <TabsContent value="overview" className="space-y-6 pt-1">
           <Card className="rounded-3xl border border-border/60 bg-card/75 dark:bg-zinc-900/70 backdrop-blur-xl shadow-xs overflow-hidden">
@@ -1132,6 +1201,18 @@ export default function PropertySettingsPage() {
             fallbackImageUrl={images[0]?.url || null}
             onUpdated={(newImg) => setAdImage(newImg)}
           />
+        </TabsContent>
+          </>
+        )}
+
+        {/* ── 6. Settlement Bank Details Tab ─────────────────── */}
+        <TabsContent value="bank" className="space-y-4 pt-1">
+          <BankSettingsSection />
+        </TabsContent>
+
+        {/* ── 7. Property Ownership Transfers Tab ─────────────── */}
+        <TabsContent value="transfers" className="space-y-4 pt-1">
+          <PropertyTransferSection />
         </TabsContent>
       </Tabs>
 

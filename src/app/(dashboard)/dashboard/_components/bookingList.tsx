@@ -71,7 +71,7 @@ const getDuration = (checkIn: string, checkOut: string): number => {
 const getRoomTypeVariant = (type: string): string => {
   const lower = type.toLowerCase();
   if (lower.includes("deluxe"))   return "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-300";
-  if (lower.includes("suite"))    return "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-300";
+  if (lower.includes("suite"))    return "bg-sky-100 text-sky-800 dark:bg-sky-950/40 dark:text-sky-300 border-sky-300";
   if (lower.includes("standard") || lower.includes("classic")) 
                                   return "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-300";
   return "bg-gray-100 text-gray-800";
@@ -81,7 +81,7 @@ const getRoomTypeVariant = (type: string): string => {
 const getStatusBadge = (status: string) => {
   const s = status.toLowerCase();
   if (s === "checked-in" || s === "checkedin") {
-    return <Badge className="bg-purple-600 hover:bg-purple-700 text-white min-w-[90px] justify-center">Checked-In</Badge>;
+    return <Badge className="bg-sky-600 hover:bg-sky-700 text-white min-w-[90px] justify-center">Checked-In</Badge>;
   }
   if (s === "pending") {
     return <Badge variant="secondary" className="min-w-[90px] justify-center">Pending</Badge>;

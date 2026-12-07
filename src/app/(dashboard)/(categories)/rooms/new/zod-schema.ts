@@ -25,9 +25,9 @@ export const NewRoomSchema = z
     viewType: z.string(),
     images: z.array(
       z.object({
-        url: z.string(),
-        public_id: z.string(),
-        resource_type: z.string(),
+        url: z.string().min(1, "Image URL is required"),
+        public_id: z.string().optional(),
+        resource_type: z.string().optional(),
       }),
     ).min(5, "At least 5 images are required"),
     totalRooms: z.number().min(1, "Total rooms is required"),

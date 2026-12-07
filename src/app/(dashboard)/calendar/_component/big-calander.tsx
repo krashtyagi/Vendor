@@ -442,7 +442,7 @@ function UpdateCalendarOverrideDialog({
           <Button
             onClick={handleUpdate}
             disabled={saving || deleting}
-            className="min-w-24 bg-violet-600 hover:bg-violet-700"
+            className="min-w-24 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl"
           >
             {saving ? "Saving..." : "Update"}
           </Button>

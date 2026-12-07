@@ -42,12 +42,12 @@ const earningsData = [
 ];
 
 const expenseBreakdown = [
-  { name: "Salaries", value: 15000, fill: "#d1fae5" },
-  { name: "Utilities", value: 5000, fill: "#a7f3d0" },
-  { name: "Maintenance", value: 4000, fill: "#d9f99d" },
-  { name: "Supplies", value: 3000, fill: "#8b5cf6" },
-  { name: "Marketing", value: 2000, fill: "#fef9c3" },
-  { name: "Misc", value: 1000, fill: "#ecfdf5" },
+  { name: "Salaries", value: 15000, fill: "#bae6fd" },
+  { name: "Utilities", value: 5000, fill: "#7dd3fc" },
+  { name: "Maintenance", value: 4000, fill: "#38bdf8" },
+  { name: "Supplies", value: 3000, fill: "#0ea5e9" },
+  { name: "Marketing", value: 2000, fill: "#0284c7" },
+  { name: "Misc", value: 1000, fill: "#0369a1" },
 ];
 
 export function FinancialDashboard() {
@@ -81,10 +81,10 @@ export function FinancialDashboard() {
             <CardTitle>Earnings</CardTitle>
             <div className="flex gap-4 text-sm">
               <span className="flex items-center gap-1">
-                <div className="w-3 h-3 rounded-full bg-[#8b5cf6]" /> Income
+                <div className="w-3 h-3 rounded-full bg-[#0ea5e9]" /> Income
               </span>
               <span className="flex items-center gap-1">
-                <div className="w-3 h-3 rounded-full bg-[#d1fae5]" /> Expense
+                <div className="w-3 h-3 rounded-full bg-[#bae6fd]" /> Expense
               </span>
             </div>
           </CardHeader>
@@ -96,13 +96,13 @@ export function FinancialDashboard() {
                 <ChartTooltip content={<ChartTooltipContent hideLabel />} />
                 <Bar
                   dataKey="income"
-                  fill="#d1fae5"
+                  fill="#0ea5e9"
                   radius={[4, 4, 0, 0]}
                   stackId="a"
                 />
                 <Bar
                   dataKey="expense"
-                  fill="#8b5cf6"
+                  fill="#64748b"
                   radius={[0, 0, 4, 4]}
                   stackId="a"
                 />
@@ -180,7 +180,7 @@ function StatCard({ title, amount, trend, trendUp }: any) {
       <CardContent>
         <div className="text-3xl font-bold">{amount}</div>
         <div
-          className={`mt-2 flex items-center text-xs p-1 rounded-md w-fit ${trendUp ? "bg-purple-100 text-purple-700" : "bg-red-100 text-red-700"}`}
+          className={`mt-2 flex items-center text-xs p-1 rounded-md w-fit ${trendUp ? "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" : "bg-red-100 text-red-700"}`}
         >
           {trendUp ? (
             <TrendingUp className="mr-1 h-3 w-3" />

@@ -40,6 +40,8 @@ import { EditRoom } from "./edit-room-sheet";
 import AddRoomForm from "../new/page";
 import { ImagePreview } from "@/components/ui/image-preview";
 import { DeleteConfirmationModal } from "@/components/delete-confirmation-modal";
+import { CompleteProfilePrompt } from "@/components/complete-profile-prompt";
+import { useVendorProfileStatus } from "@/hooks/use-vendor-profile-status";
 import { toast } from "sonner";
 
 export type BedType = {
@@ -118,6 +120,7 @@ export function RoomListing() {
   const [typeFilter, setTypeFilter] = React.useState("all");
   const [roomselected, setRoomSelected] = React.useState<string | null>(null);
   const { data: user } = useCurrentUser();
+  const profileStatus = useVendorProfileStatus();
   const hotelId = user?.data?.approvedData?.hotelId || "";
   const [editmode, setEditMode] = React.useState<{
     id: string;
@@ -187,7 +190,10 @@ export function RoomListing() {
     }, 1000);
     setLoading(false);
   }, [roomselected]);
-  if (!data) {
+  if (profileStatus.isResolved && (profileStatus.hasNoProperty || !hotelId)) {
+    return <CompleteProfilePrompt variant="page" />;
+  }
+  if (!data || isLoading) {
     return (
       <div>
         <PageSkeleton />

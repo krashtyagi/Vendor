@@ -11,9 +11,9 @@ import { Badge } from "@/components/ui/badge"
 
 // --- Dummy Data ---
 const USERS = [
-  { id: "1", name: "Alice Johnson", lastMsg: "Can I request a late check-out?", time: "09:15 AM", unread: 0, color: "bg-violet-500" },
-  { id: "2", name: "Michael Brown", lastMsg: "The air conditioning in my room...", time: "09:30 AM", unread: 1, color: "bg-emerald-200" },
-  { id: "3", name: "Emily Davis", lastMsg: "Can you confirm my airport pickup?", time: "09:45 AM", unread: 3, color: "bg-violet-500" },
+  { id: "1", name: "Alice Johnson", lastMsg: "Can I request a late check-out?", time: "09:15 AM", unread: 0, color: "bg-sky-500" },
+  { id: "2", name: "Michael Brown", lastMsg: "The air conditioning in my room...", time: "09:30 AM", unread: 1, color: "bg-sky-200" },
+  { id: "3", name: "Emily Davis", lastMsg: "Can you confirm my airport pickup?", time: "09:45 AM", unread: 3, color: "bg-sky-500" },
 ]
 
 const INITIAL_MESSAGES = [
@@ -52,16 +52,16 @@ export default function ChatDashboard() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input className="pl-9 bg-foreground-50 border-none rounded-xl" placeholder="Search name, chat, etc" />
-            <Button size="icon" className="absolute right-0 top-0 bg-violet-600 rounded-xl h-10 w-10">
-              <Search className="h-4 w-4 text-text" />
+            <Button size="icon" className="absolute right-0 top-0 bg-sky-600 hover:bg-sky-700 rounded-xl h-10 w-10">
+              <Search className="h-4 w-4 text-white" />
             </Button>
           </div>
         </div>
         <ScrollArea className="flex-1">
           {USERS.map((user) => (
-            <div key={user.id} className="flex items-center gap-3 p-4 hover:bg-slate-50 cursor-pointer border-l-4 border-transparent hover:border-violet-600">
+            <div key={user.id} className="flex items-center gap-3 p-4 hover:bg-slate-50 dark:hover:bg-zinc-900 cursor-pointer border-l-4 border-transparent hover:border-sky-600">
               <Avatar className="h-12 w-12">
-                <AvatarFallback className={`${user.color} text-text font-bold`}>{user.name[0]}</AvatarFallback>
+                <AvatarFallback className={`${user.color} text-white font-bold`}>{user.name[0]}</AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-baseline">
@@ -84,7 +84,7 @@ export default function ChatDashboard() {
         <header className="p-4 border-b flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10">
-              <AvatarFallback className="bg-violet-500 text-text font-bold">AJ</AvatarFallback>
+              <AvatarFallback className="bg-sky-500 text-white font-bold">AJ</AvatarFallback>
             </Avatar>
             <div>
               <h3 className="font-bold text-sm">Alice Johnson</h3>
@@ -104,15 +104,15 @@ export default function ChatDashboard() {
             {messages.map((msg) => (
               <div key={msg.id} className={`flex gap-3 ${msg.isMe ? "flex-row-reverse" : "flex-row"}`}>
                 <Avatar className="h-8 w-8 shrink-0">
-                  <AvatarFallback className={msg.isMe ? "bg-emerald-100" : "bg-violet-500 text-text"}>
+                  <AvatarFallback className={msg.isMe ? "bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-200" : "bg-sky-500 text-white"}>
                     {msg.sender[0]}
                   </AvatarFallback>
                 </Avatar>
                 <div className={`max-w-[70%] space-y-1 ${msg.isMe ? "items-end" : "items-start"}`}>
                   <div className={`p-4 text-sm shadow-sm ${
                     msg.isMe 
-                    ? "bg-violet-600 text-text rounded-2xl rounded-tr-none" 
-                    : "bg-emerald-50 text-slate-800 rounded-2xl rounded-tl-none"
+                    ? "bg-sky-600 text-white rounded-2xl rounded-tr-none" 
+                    : "bg-muted/70 text-foreground rounded-2xl rounded-tl-none"
                   }`}>
                     {msg.text}
                   </div>
@@ -124,8 +124,8 @@ export default function ChatDashboard() {
         </ScrollArea>
 
         {/* Input Footer */}
-        <footer className="p-4 bg-[#F8F9FB]">
-          <div className="relative flex items-center gap-2 bg-card rounded-2xl p-2 shadow-sm border">
+        <footer className="p-4 bg-muted/20">
+          <div className="relative flex items-center gap-2 bg-card rounded-2xl p-2 shadow-sm border border-border/60">
             <Button variant="ghost" size="icon" className="text-muted-foreground"><Paperclip className="h-5 w-5" /></Button>
             <Input 
               value={inputValue}
@@ -134,8 +134,8 @@ export default function ChatDashboard() {
               placeholder="Type a message.." 
               className="border-none focus-visible:ring-0 shadow-none text-sm" 
             />
-            <Button onClick={handleSendMessage} className="bg-violet-600 hover:bg-violet-700 rounded-xl h-10 w-10">
-              <Send className="h-4 w-4 text-text" />
+            <Button onClick={handleSendMessage} className="bg-sky-600 hover:bg-sky-700 text-white rounded-xl h-10 w-10">
+              <Send className="h-4 w-4" />
             </Button>
           </div>
         </footer>
@@ -146,7 +146,7 @@ export default function ChatDashboard() {
         <div className="flex justify-between items-center mb-8">
           <h3 className="font-bold">Profile</h3>
           <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="bg-violet-100 text-violet-600 border-none px-3 py-1">Popular</Badge>
+            <Badge variant="secondary" className="bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/20 px-3 py-1">Popular</Badge>
             <X className="h-4 w-4 text-muted-foreground cursor-pointer" />
           </div>
         </div>
@@ -154,7 +154,7 @@ export default function ChatDashboard() {
         <div className="flex flex-col items-center text-center mb-6">
           <Avatar className="h-24 w-24 mb-4">
             <AvatarImage src="/girl.png" />
-            <AvatarFallback className="bg-violet-500 text-white text-3xl font-bold">AJ</AvatarFallback>
+            <AvatarFallback className="bg-sky-500 text-white text-3xl font-bold">AJ</AvatarFallback>
           </Avatar>
           <h2 className="text-xl font-bold">Alice Johnson</h2>
           <p className="text-xs text-muted-foreground">G011-987654321</p>
@@ -163,17 +163,17 @@ export default function ChatDashboard() {
         <div className="space-y-6 flex-1 overflow-auto">
           <section>
             <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">About</h4>
-            <p className="text-xs leading-relaxed text-slate-600">A frequent traveler who enjoys luxury accommodations and values exceptional customer service.</p>
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">A frequent traveler who enjoys luxury accommodations and values exceptional customer service.</p>
           </section>
 
           <section>
             <div className="flex justify-between mb-2">
               <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Media (17)</h4>
-              <Button variant="link" size="sm" className="h-auto p-0 text-[10px] font-bold">Show All</Button>
+              <Button variant="link" size="sm" className="h-auto p-0 text-[10px] font-bold text-sky-500">Show All</Button>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="aspect-square rounded-xl bg-emerald-50" />
+                <div key={i} className="aspect-square rounded-xl bg-sky-500/10" />
               ))}
             </div>
           </section>
@@ -181,19 +181,19 @@ export default function ChatDashboard() {
           <section>
             <div className="flex justify-between mb-2">
               <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Documents (8)</h4>
-              <Button variant="link" size="sm" className="h-auto p-0 text-[10px] font-bold">Show All</Button>
+              <Button variant="link" size="sm" className="h-auto p-0 text-[10px] font-bold text-sky-500">Show All</Button>
             </div>
             <div className="space-y-2">
               {['Invoice-240528.pdf', 'Invoice-120328.pdf'].map((doc) => (
-                <div key={doc} className="flex items-center gap-3 p-3 rounded-xl bg-emerald-50 group hover:bg-emerald-100 cursor-pointer">
-                  <div className="bg-white p-2 rounded-lg shadow-sm">
-                    <FileText className="h-4 w-4 text-emerald-600" />
+                <div key={doc} className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 group hover:bg-muted/50 cursor-pointer">
+                  <div className="bg-card p-2 rounded-lg shadow-sm">
+                    <FileText className="h-4 w-4 text-sky-600" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold truncate">{doc}</p>
                     <p className="text-[10px] text-muted-foreground">1.45 MB</p>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-violet-600" />
+                  <ChevronRight className="h-4 w-4 text-sky-600" />
                 </div>
               ))}
             </div>

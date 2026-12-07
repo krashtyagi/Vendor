@@ -123,9 +123,9 @@ export function RatingAndTasks() {
                   <span className="text-xs text-muted-foreground w-24 font-medium">
                     {item.label}
                   </span>
-                  <div className="flex-1 h-2 bg-lime-100/60 dark:bg-zinc-800 rounded-full overflow-hidden">
+                  <div className="flex-1 h-2 bg-muted/60 dark:bg-zinc-800 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-violet-500 rounded-full transition-all duration-500"
+                      className="h-full bg-sky-500 rounded-full transition-all duration-500"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
@@ -149,7 +149,7 @@ export function RatingAndTasks() {
             trigger={
               <Button
                 size="icon"
-                className="bg-violet-500 hover:bg-violet-600 rounded-xl h-10 w-10"
+                className="bg-sky-500 hover:bg-sky-600 text-white rounded-xl h-10 w-10 shadow-sm shadow-sky-500/25 transition-all"
               >
                 <Plus className="h-6 w-6" />
               </Button>
@@ -164,41 +164,35 @@ export function RatingAndTasks() {
             <MessageModal title="Add tasks" description="adding notes can be usefull to remember tasks" />
           ) : (
             tasks.map((task: ITask, index: number) => {
-              // Determine visual variant based on task priority or index
-              // In the original UI, some were purple, some were green.
-              const isViolet = task.priority === "high" || index % 3 === 1;
+              const isHighlighted = task.priority === "high" || index % 3 === 1;
 
               return (
                 <div key={task._id} className="flex gap-4 relative">
                   {/* Timeline Connector Line */}
                   {index !== tasks.length - 1 && (
-                    <div className="absolute left-[11px] top-8 w-[1px] h-12 bg-slate-200" />
+                    <div className="absolute left-[11px] top-8 w-[1px] h-12 bg-slate-200 dark:bg-zinc-800" />
                   )}
-
 
                   <Checkbox
                     disabled={checking}
-
-
                     onCheckedChange={() => {
                       handleSubmitCheck({
                         id: task?._id, status: task.status
                       })
                     }}
                     defaultChecked={task.status === "completed"}
-                    className="mt-1 border-slate-200 data-[state=checked]:bg-violet-500 h-6 w-6 rounded-md"
+                    className="mt-1 border-slate-300 dark:border-zinc-700 data-[state=checked]:bg-sky-500 data-[state=checked]:border-sky-500 h-6 w-6 rounded-md"
                   />
 
-
                   <div
-                    className={`flex-1 rounded-2xl p-4 transition-all ${isViolet
-                      ? "bg-violet-500 text-white shadow-md shadow-violet-100"
-                      : "bg-emerald-50 text-slate-800"
+                    className={`flex-1 rounded-2xl p-4 transition-all ${isHighlighted
+                      ? "bg-gradient-to-r from-sky-500 to-sky-600 text-white shadow-md shadow-sky-500/20"
+                      : "bg-sky-500/10 dark:bg-sky-950/30 text-foreground border border-sky-500/20"
                       }`}
                   >
                     <div className="flex justify-between items-start mb-1">
                       <span
-                        className={`text-[11px] uppercase tracking-wider font-semibold ${isViolet ? "text-violet-200" : "text-slate-400"
+                        className={`text-[11px] uppercase tracking-wider font-semibold ${isHighlighted ? "text-sky-100" : "text-sky-600 dark:text-sky-400"
                           }`}
                       >
                         {/* Format the Date safely */}
