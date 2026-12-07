@@ -104,33 +104,30 @@ export function SectionCards({ dash, isLoading }: SectionCardsProps) {
         return (
           <Card
             key={card.key}
-            className="bg-gradient-to-t from-primary/5 to-card border-none shadow-sm rounded-3xl transition-all hover:shadow-md"
+            className="bg-gradient-to-t from-sky-500/5 to-card border border-border/40 shadow-xs rounded-3xl transition-all hover:border-sky-500/30 hover:shadow-md"
           >
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardDescription className="text-muted-foreground">
+                <CardDescription className="text-muted-foreground font-medium text-xs">
                   {card.title}
                 </CardDescription>
-                <card.icon className="h-5 w-5 text-muted-foreground/70" />
+                <card.icon className="h-5 w-5 text-sky-500/80" />
               </div>
 
-              <CardTitle className="text-2xl font-bold tabular-nums tracking-tight sm:text-3xl">
+              <CardTitle className="text-2xl font-bold tabular-nums tracking-tight sm:text-3xl text-foreground">
                 {formattedValue}
               </CardTitle>
 
               {showTrend && (
-                <div className="mt-1 flex items-center gap-1.5 text-sm">
+                <div className="mt-1 flex items-center gap-1.5 text-xs">
                   <Badge
-                    variant={card.badgeVariant}
-                    className={`
-                      flex items-center gap-1 px-2 py-0.5
-                      ${card.trendPrefix.startsWith("+") ? "text-green-600" : "text-red-600"}
-                    `}
+                    variant="outline"
+                    className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30"
                   >
-                    {card.trendIcon && <card.trendIcon size={14} />}
+                    {card.trendIcon && <card.trendIcon size={12} />}
                     {card.trendPrefix}{card.trendValue}
                   </Badge>
-                  <span className="text-muted-foreground">
+                  <span className="text-muted-foreground text-xs">
                     {card.trendComparedTo}
                   </span>
                 </div>

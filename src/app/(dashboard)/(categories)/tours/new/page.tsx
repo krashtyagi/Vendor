@@ -29,6 +29,8 @@ import { useCurrentUser } from "@/services/queryes";
 import { useRouter } from "next/navigation";
 import { TourFeatures, TourAmenities } from "@/components/icons";
 import { PageSkeleton } from "../../rooms/_components/details.skeleton";
+import { CompleteProfilePrompt } from "@/components/complete-profile-prompt";
+import { useVendorProfileStatus } from "@/hooks/use-vendor-profile-status";
 
 export default function Page() {
   return (
@@ -63,10 +65,13 @@ const AddTourForm = ({
   const { uploadFile, deleteFile } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [previews, setPreviews] = useState<string[]>([]);
+  const [pendingImages, setPendingImages] = useState<
+    { id: string; file?: File; url: string; public_id?: string; resource_type?: string }[]
+  >([]);
   const [tourTypeSearch, setTourTypeSearch] = useState("");
   const [amenitySearch, setAmenitySearch] = useState("");
   const { data, isLoading } = useCurrentUser();
+  const profileStatus = useVendorProfileStatus();
 
   const tourCompanyId =
     data?.data?.approvedData?.tourId ||
@@ -105,9 +110,11 @@ const AddTourForm = ({
 
   useEffect(() => {
     return () => {
-      previews.forEach((url) => URL.revokeObjectURL(url));
+      pendingImages.forEach((img) => {
+        if (img.url.startsWith("blob:")) URL.revokeObjectURL(img.url);
+      });
     };
-  }, [previews]);
+  }, [pendingImages]);
 
   useEffect(() => {
     const id =
@@ -120,47 +127,49 @@ const AddTourForm = ({
     }
   }, [data, form]);
 
-  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.length) return;
     const files = Array.from(e.target.files);
-    setUploading(true);
-    const newPreviews = files.map((file) => URL.createObjectURL(file));
-    setPreviews((prev) => [...prev, ...newPreviews]);
-    const newUrls: { url: string; public_id: string; resource_type: string }[] = [];
-    for (const file of files) {
-      try {
-        const result = await uploadFile(file);
-        if (result?.url && result?.public_id && result?.resource_type) {
-          newUrls.push({ url: result.url, public_id: result.public_id, resource_type: result.resource_type });
-          toast.success(`Uploaded: ${file.name}`);
-        } else {
-          throw new Error("Incomplete upload data received");
-        }
-      } catch (err) {
-        console.error("Upload failed:", file.name, err);
-        toast.error(`Failed to upload ${file.name}`);
-      }
-    }
-    const current = form.getValues("images") || [];
-    form.setValue("images", [...current, ...newUrls], { shouldValidate: true, shouldDirty: true });
-    setUploading(false);
+
+    const newItems = files.map((file) => ({
+      id: `tour_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      file,
+      url: URL.createObjectURL(file),
+      public_id: "",
+      resource_type: "image",
+    }));
+
+    const updated = [...pendingImages, ...newItems];
+    setPendingImages(updated);
+    form.setValue(
+      "images",
+      updated.map((item) => ({
+        url: item.url,
+        public_id: item.public_id || "",
+        resource_type: item.resource_type || "image",
+      })),
+      { shouldValidate: true, shouldDirty: true }
+    );
     e.target.value = "";
+    toast.success(`${newItems.length} photo(s) added as preview. Upload will occur on submit.`);
   };
 
   const removeImage = (index: number) => {
-    const current = form.getValues("images") || [];
-    const target = current[index];
-    if (target?.public_id) {
-      deleteFile(target.public_id, target.resource_type || "image").catch((err) => {
-        console.error("Failed to delete tour image from Cloudinary:", err);
-      });
+    const target = pendingImages[index];
+    if (target?.url?.startsWith("blob:")) {
+      URL.revokeObjectURL(target.url);
     }
-
-    setPreviews((prev) => {
-      URL.revokeObjectURL(prev[index]);
-      return prev.filter((_, i) => i !== index);
-    });
-    form.setValue("images", current.filter((_, i) => i !== index), { shouldValidate: true, shouldDirty: true });
+    const updated = pendingImages.filter((_, i) => i !== index);
+    setPendingImages(updated);
+    form.setValue(
+      "images",
+      updated.map((item) => ({
+        url: item.url,
+        public_id: item.public_id || "",
+        resource_type: item.resource_type || "image",
+      })),
+      { shouldValidate: true, shouldDirty: true }
+    );
   };
 
   const router = useRouter();
@@ -195,6 +204,11 @@ const AddTourForm = ({
   );
 
   const onSubmit = async (formData: NewTourProps) => {
+    if (pendingImages.length < 5) {
+      toast.error(`Please add at least 5 photos (currently ${pendingImages.length} selected)`);
+      return;
+    }
+
     setLoading(true);
     try {
       const activeTourId =
@@ -210,6 +224,37 @@ const AddTourForm = ({
         return;
       }
 
+      // Upload local images on submit
+      const finalImages: { url: string; public_id: string; resource_type: string }[] = [];
+      const filesToUpload = pendingImages.filter((p) => p.file);
+      let uploadedIdx = 0;
+
+      for (let i = 0; i < pendingImages.length; i++) {
+        const item = pendingImages[i];
+        if (item.file) {
+          uploadedIdx++;
+          toast.loading(`Uploading photo ${uploadedIdx} of ${filesToUpload.length}...`, { id: "tour-upload" });
+          const res = await uploadFile(item.file);
+          if (res?.success && res.url) {
+            finalImages.push({
+              url: res.url,
+              public_id: res.public_id || "",
+              resource_type: res.resource_type || "image",
+            });
+          } else {
+            toast.dismiss("tour-upload");
+            throw new Error(`Failed to upload photo: ${item.file.name}`);
+          }
+        } else if (item.url && !item.url.startsWith("blob:")) {
+          finalImages.push({
+            url: item.url,
+            public_id: item.public_id || "",
+            resource_type: item.resource_type || "image",
+          });
+        }
+      }
+      toast.dismiss("tour-upload");
+
       // Filter out empty strings from array fields
       const cleanedFeatures = (formData.features || []).filter((f) => f && f.trim().length > 0);
       const cleanedDestinations = (formData.destinations || []).filter((d) => d && d.trim().length > 0);
@@ -219,10 +264,14 @@ const AddTourForm = ({
         tourId: String(activeTourId),
         features: cleanedFeatures,
         destinations: cleanedDestinations,
+        images: finalImages,
       });
       toast.success("Tour created successfully!");
+      pendingImages.forEach((img) => {
+        if (img.url.startsWith("blob:")) URL.revokeObjectURL(img.url);
+      });
+      setPendingImages([]);
       form.reset();
-      setPreviews([]);
       router.push("/tours");
     } catch (err: any) {
       console.error(err);
@@ -231,6 +280,10 @@ const AddTourForm = ({
       setLoading(false);
     }
   };
+
+  if (profileStatus.isResolved && (profileStatus.hasNoProperty || !tourCompanyId)) {
+    return <CompleteProfilePrompt variant="page" />;
+  }
 
   if (isLoading || !tourCompanyId) {
     return <PageSkeleton />;
@@ -479,7 +532,7 @@ const AddTourForm = ({
               <Button type="submit" size="lg" disabled={loading || uploading} className="flex-1">
                 {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Creating...</> : "Create Tour"}
               </Button>
-              <Button type="button" variant="outline" size="lg" onClick={() => { form.reset(); setPreviews([]); }} disabled={loading || uploading}>Reset Form</Button>
+              <Button type="button" variant="outline" size="lg" onClick={() => { form.reset(); setPendingImages([]); }} disabled={loading || uploading}>Reset Form</Button>
             </div>
           </CardContent>
         </Card>

@@ -122,7 +122,7 @@ export function MultiServiceDashboard() {
       description: "Bookings this month",
       icon: IconCalendarEvent,
       badgeVariant: "default" as const,
-      color: "bg-violet-50 hover:bg-violet-100/50",
+      color: "bg-sky-50 hover:bg-sky-100/50 dark:bg-sky-950/20",
     },
     {
       title: "New Bookings",
@@ -170,11 +170,11 @@ export function MultiServiceDashboard() {
       {/* Analytics Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         {/* Revenue Area Chart */}
-        <Card className="col-span-1 lg:col-span-2 border-none shadow-sm rounded-3xl">
+        <Card className="col-span-1 lg:col-span-2 border border-border/40 shadow-xs rounded-3xl">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-lg font-bold">Revenue</CardTitle>
             <Select value={revenueRange} onValueChange={setRevenueRange}>
-              <SelectTrigger className="w-[120px] bg-violet-500 text-white border-none h-9 rounded-xl">
+              <SelectTrigger className="w-[120px] bg-sky-500 hover:bg-sky-600 text-white font-medium border-none h-9 rounded-xl">
                 <SelectValue placeholder="Timeframe" />
               </SelectTrigger>
               <SelectContent>
@@ -189,8 +189,8 @@ export function MultiServiceDashboard() {
               <AreaChart data={analytics.revenue}>
                 <defs>
                   <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#D1FAE5" stopOpacity={0.8} />
-                    <stop offset="95%" stopColor="#D1FAE5" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.6} />
+                    <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis
@@ -201,7 +201,7 @@ export function MultiServiceDashboard() {
                 />
                 <YAxis hide />
                 <RechartsTooltip
-                  cursor={{ stroke: "#8B5CF6", strokeWidth: 2 }}
+                  cursor={{ stroke: "#0ea5e9", strokeWidth: 2 }}
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {
                       return (
@@ -221,8 +221,8 @@ export function MultiServiceDashboard() {
                 <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#10b981"
-                  strokeWidth={2}
+                  stroke="#0ea5e9"
+                  strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#colorRev)"
                 />
@@ -266,7 +266,7 @@ export function MultiServiceDashboard() {
                           <p className="font-bold border-b mb-1 pb-0.5 text-xs">
                             {payload[0].payload.date}
                           </p>
-                          <p className="text-violet-600 text-xs font-bold">
+                          <p className="text-sky-600 dark:text-sky-400 text-xs font-bold">
                             Bookings: <span>{payload[0].value}</span>
                           </p>
                         </div>
@@ -275,7 +275,7 @@ export function MultiServiceDashboard() {
                     return null;
                   }}
                 />
-                <Bar dataKey="bookings" fill="#8B5CF6" radius={[4, 4, 0, 0]} barSize={20} />
+                <Bar dataKey="bookings" fill="#0ea5e9" radius={[4, 4, 0, 0]} barSize={20} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -283,7 +283,7 @@ export function MultiServiceDashboard() {
       </div>
 
       {/* Recent Bookings Card */}
-      <Card className="border-none shadow-sm rounded-3xl">
+      <Card className="border border-border/40 shadow-xs rounded-3xl">
         <CardHeader className="pb-3 flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-lg font-bold">Recent Bookings</CardTitle>
@@ -292,7 +292,7 @@ export function MultiServiceDashboard() {
           <Button
             variant="ghost"
             size="sm"
-            className="text-xs font-bold text-violet-500 hover:text-violet-600"
+            className="text-xs font-bold text-sky-500 hover:text-sky-600 hover:bg-sky-500/10"
             onClick={() => router.push("/reservation")}
           >
             View All

@@ -332,3 +332,21 @@ export const saveandsubmit = async () => {
     message: res.data.message,
   };
 };
+
+export const skipBankDetailsAPI = async () => {
+  const res = await axiosApi.post("/vendors/skip-bank");
+  return {
+    success: res.data.success,
+    message: res.data.message,
+    data: res.data.data,
+  };
+};
+
+export const skipPropertyDetailsAPI = async () => {
+  const res = await axiosApi.post("/vendors/skip-property");
+  return {
+    success: res.data.success,
+    message: res.data.message,
+    data: res.data.data,
+  };
+};

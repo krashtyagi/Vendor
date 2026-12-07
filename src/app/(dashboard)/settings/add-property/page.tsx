@@ -465,66 +465,38 @@ export default function AddPropertyStudio() {
     );
   };
 
-  // Multiple File Upload handler
-  const handleMultipleImageUpload = async (
+  // Multiple File Upload handler (Local preview, Cloudinary upload deferred until submit)
+  const handleMultipleImageUpload = (
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    setIsUploadingImages(true);
     const fileList = Array.from(files);
-    let successCount = 0;
     const currentList = getValues("images") || [];
 
-    type ImageItem = { url: string; public_id: string; resource_type: string };
+    const newItems = fileList.map((file) => ({
+      url: URL.createObjectURL(file),
+      file,
+      public_id: "",
+      resource_type: "image",
+    }));
 
-    const uploadPromises = fileList.map(
-      async (file): Promise<ImageItem | null> => {
-        try {
-          const res = await uploadFile(file);
-          if (res?.success && res?.url) {
-            successCount++;
-            return {
-              url: res.url,
-              public_id: res.public_id || "",
-              resource_type: res.resource_type || "image",
-            };
-          }
-          return null;
-        } catch (err) {
-          return null;
-        }
-      },
-    );
+    setValue("images", [...currentList, ...newItems] as any, {
+      shouldValidate: true,
+    });
+    toast.success(`${newItems.length} photo(s) selected (Preview ready). Upload will occur on submit.`);
 
-    const results = await Promise.all(uploadPromises);
-    const validUploaded = results.filter(
-      (item): item is ImageItem => item !== null,
-    );
-
-    if (validUploaded.length > 0) {
-      setValue("images", [...currentList, ...validUploaded], {
-        shouldValidate: true,
-      });
-      toast.success(`${validUploaded.length} photo(s) uploaded successfully!`);
-    } else {
-      toast.error("Failed to upload photos. Please try again.");
-    }
-
-    setIsUploadingImages(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   // Remove Photo handler
-  const handleRemovePhoto = async (index: number) => {
-    const target = watchedImages[index];
-    if (target?.public_id) {
-      deleteFile(target.public_id, target.resource_type || "image").catch(
-        console.error,
-      );
+  const handleRemovePhoto = (index: number) => {
+    const target = (watchedImages as any)[index];
+    if (target?.url?.startsWith("blob:")) {
+      URL.revokeObjectURL(target.url);
     }
-    const updated = watchedImages.filter((_, i) => i !== index);
+    const updated = (watchedImages as any).filter((_: any, i: number) => i !== index);
     setValue("images", updated, { shouldValidate: true });
     toast.info("Photo removed");
   };
@@ -602,13 +574,45 @@ export default function AddPropertyStudio() {
 
     if (!values.images || values.images.length < 5) {
       toast.error(
-        `Please upload at least 5 photos (currently ${values.images?.length || 0} uploaded)`,
+        `Please select at least 5 photos (currently ${values.images?.length || 0} selected)`,
       );
       setCurrentStep(3);
       return;
     }
 
     try {
+      // Upload pending local images to Cloudinary upon submission
+      const finalImages: { url: string; public_id: string; resource_type: string }[] = [];
+      const imageList = (values.images as any[]) || [];
+      const filesToUpload = imageList.filter((img) => img.file);
+      let uploadIdx = 0;
+
+      for (let i = 0; i < imageList.length; i++) {
+        const img = imageList[i];
+        if (img.file) {
+          uploadIdx++;
+          toast.loading(`Uploading photo ${uploadIdx} of ${filesToUpload.length}...`, { id: "prop-upload" });
+          const res = await uploadFile(img.file);
+          if (res?.success && res.url) {
+            finalImages.push({
+              url: res.url,
+              public_id: res.public_id || "",
+              resource_type: res.resource_type || "image",
+            });
+          } else {
+            toast.dismiss("prop-upload");
+            throw new Error(`Failed to upload photo: ${img.file.name}`);
+          }
+        } else if (img.url && !img.url.startsWith("blob:")) {
+          finalImages.push({
+            url: img.url,
+            public_id: img.public_id || "",
+            resource_type: img.resource_type || "image",
+          });
+        }
+      }
+      toast.dismiss("prop-upload");
+
       let payload: any = {};
 
       if (serviceType === "hotel") {
@@ -620,7 +624,7 @@ export default function AddPropertyStudio() {
           hotelCity: values.hotelCity || values.city,
           city: values.hotelCity || values.city,
           location: values.location,
-          images: values.images,
+          images: finalImages,
           documents: values.documents || [],
           amenities: values.amenities || [],
           address: {
@@ -654,7 +658,7 @@ export default function AddPropertyStudio() {
             lat: values.location?.coordinates?.[1] || null,
             lng: values.location?.coordinates?.[0] || null,
           },
-          images: values.images,
+          images: finalImages,
           documents: values.documents || [],
           features: values.amenities || [],
           tags: [],
@@ -1248,13 +1252,10 @@ export default function AddPropertyStudio() {
                         </div>
                         <div>
                           <p className="text-sm font-semibold text-foreground">
-                            {isUploadingImages
-                              ? "Uploading photos to Cloudinary..."
-                              : "Click to browse or drag & drop photos"}
+                            Click to browse or drag & drop photos
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            Select multiple images at once (PNG, JPG, WebP up to
-                            10MB each)
+                            Photos preview instantly with zero storage cost. Upload to Cloudinary occurs on final submit.
                           </p>
                         </div>
                         <Button

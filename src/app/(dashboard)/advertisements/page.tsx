@@ -226,7 +226,7 @@ Best regards,
                     </ul>
                 </div>
 
-                <div className="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white rounded-2xl p-6 flex flex-col justify-between shadow-md">
+                <div className="bg-gradient-to-br from-sky-500 via-sky-600 to-blue-600 text-white rounded-2xl p-6 flex flex-col justify-between shadow-md">
                     <div className="flex flex-col gap-3">
                         <div className="flex items-center gap-2 font-bold text-lg">
                             <MessageSquare className="h-5 w-5 fill-white/20" />

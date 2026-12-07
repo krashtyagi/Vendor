@@ -173,7 +173,7 @@ export function TaskForm({ trigger ,refetch, task}: {refetch:()=>void, trigger: 
                 Cancel
               </Button>
             </DialogClose>
-            <Button disabled={loading} type="submit" className="bg-violet-600">
+            <Button disabled={loading} type="submit" className="bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl">
               {loading ? "submiting..." : task?"Update" : "Add"}
             </Button>
           </DialogFooter>

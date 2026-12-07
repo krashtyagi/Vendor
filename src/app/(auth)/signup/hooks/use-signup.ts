@@ -24,6 +24,8 @@ import {
   SaveBikeDetails,
   SaveTourDetails,
   SaveAdventureDetails,
+  skipBankDetailsAPI,
+  skipPropertyDetailsAPI,
 } from "./services";
 import axios from "axios";
 
@@ -99,6 +101,7 @@ export const useSignUp = () => {
       setLoading(false);
     }
   };
+
   const submitStep_2 = async (
     bankName: string,
     accountNumber: string,
@@ -126,6 +129,44 @@ export const useSignUp = () => {
         toast.error(res.message || "Failed to add bank details");
       }
     } catch (error) {
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const skipBankStep = async (
+    onNext: React.Dispatch<React.SetStateAction<number>>,
+  ) => {
+    setLoading(true);
+    try {
+      const res = await skipBankDetailsAPI();
+      if (res.success) {
+        toast.info("Bank details step skipped. You can add them later in Settings.");
+        onNext(4);
+        setCurrStep(4);
+      } else {
+        toast.error(res.message || "Failed to skip bank step");
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to skip bank step");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const skipPropertyStep = async () => {
+    setLoading(true);
+    try {
+      const res = await skipPropertyDetailsAPI();
+      if (res.success) {
+        toast.success("Welcome to your dashboard! Please add your property within 10 days.");
+        await refetch();
+        navigate.push("/dashboard");
+      } else {
+        toast.error(res.message || "Failed to skip property step");
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to skip property step");
     } finally {
       setLoading(false);
     }
@@ -240,6 +281,7 @@ export const useSignUp = () => {
       setLoading(false);
     }
   };
+
   const submitStep_4 = (
     onNext: React.Dispatch<React.SetStateAction<number>>,
   ) => {
@@ -346,6 +388,8 @@ export const useSignUp = () => {
     submitStep_2,
     submitStep_3,
     submitStep_4,
+    skipBankStep,
+    skipPropertyStep,
   };
 };
 

@@ -116,7 +116,7 @@ export default function PromotionsPage() {
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-                <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+                <Loader2 className="h-8 w-8 animate-spin text-sky-600" />
                 <p className="text-zinc-500 dark:text-zinc-400 text-sm">Loading promotions...</p>
             </div>
         )

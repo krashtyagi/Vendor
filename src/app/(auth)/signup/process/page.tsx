@@ -72,7 +72,16 @@ export default function Process() {
 
 function SignupForm() {
   const { currentStep, setCurrentStep } = useProcessContext();
-  const { methods, onHandleSubmit, loading, submitStep_1, submitStep_2, submitStep_3 } = useSignUp();
+  const {
+    methods,
+    onHandleSubmit,
+    loading,
+    submitStep_1,
+    submitStep_2,
+    submitStep_3,
+    skipBankStep,
+    skipPropertyStep,
+  } = useSignUp();
 
   return (
     <Form {...methods}>
@@ -91,6 +100,8 @@ function SignupForm() {
           submitStep_1={submitStep_1}
           submitStep_2={submitStep_2}
           submitStep_3={submitStep_3}
+          skipBankStep={skipBankStep}
+          skipPropertyStep={skipPropertyStep}
         />
       </form>
     </Form>

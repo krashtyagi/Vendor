@@ -186,7 +186,7 @@ export function HotelImageArranger({
             </CardDescription>
           </div>
 
-          <div className="flex items-center flex-wrap gap-2">
+          <div className="flex items-center flex-wrap gap-2 w-full sm:w-auto justify-between sm:justify-end shrink-0">
             {/* View Switcher */}
             <Tabs
               value={activeTab}

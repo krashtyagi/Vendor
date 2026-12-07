@@ -397,7 +397,7 @@ export function ToursListing() {
                           </span>
                         )}
                         {item.meta.mealPlan && (
-                          <span className="text-[10px] font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 px-2 py-0.5 rounded-md border border-purple-500/20">
+                          <span className="text-[10px] font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 px-2 py-0.5 rounded-md border border-sky-500/20">
                             🍽️ {item.meta.mealPlan}
                           </span>
                         )}

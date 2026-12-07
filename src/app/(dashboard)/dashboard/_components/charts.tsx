@@ -70,10 +70,9 @@ export function HotelDashboard({
   const total = (dash.roomSummary.totalRooms || 0)
 
   const segments = [
-    { label: "Occupied", value: dash.roomSummary.occupiedRooms, color: "bg-emerald-100" },
-    { label: "AvailableRooms", value: dash.roomSummary.availableRooms, color: "bg-yellow-100" },
-    // { label: "TotalRooms", value: dash.roomSummary.totalRooms, color: "bg-violet-500" },
-    { label: "Not Ready", value: 0, color: "bg-lime-200" },
+    { label: "Occupied", value: dash.roomSummary.occupiedRooms, color: "bg-sky-500" },
+    { label: "AvailableRooms", value: dash.roomSummary.availableRooms, color: "bg-sky-200 dark:bg-sky-400/40" },
+    { label: "Not Ready", value: 0, color: "bg-slate-300 dark:bg-slate-700" },
   ];
 
   return (
@@ -84,7 +83,7 @@ export function HotelDashboard({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
 
           {/* Room Availability */}
-          <Card className="col-span-1 border-none shadow-sm ">
+          <Card className="col-span-1 border border-border/40 shadow-xs rounded-3xl">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-lg font-semibold">Room Availability</CardTitle>
               <MoreHorizontal className="h-5 w-5 text-slate-400 cursor-pointer" />
@@ -127,11 +126,11 @@ export function HotelDashboard({
           </Card>
 
           {/* Revenue Chart */}
-          <Card className="col-span-1 lg:col-span-2 border-none shadow-sm">
+          <Card className="col-span-1 lg:col-span-2 border border-border/40 shadow-xs rounded-3xl">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg font-semibold">Revenue</CardTitle>
               <Select defaultValue="6months">
-                <SelectTrigger className="w-[140px] bg-violet-500 text-white border-none">
+                <SelectTrigger className="w-[140px] bg-sky-500 hover:bg-sky-600 text-white font-medium border-none rounded-xl">
                   <SelectValue placeholder="Timeframe" />
                 </SelectTrigger>
                 <SelectContent>
@@ -145,14 +144,14 @@ export function HotelDashboard({
                 <AreaChart data={revenuechartData}>
                   <defs>
                     <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#D1FAE5" stopOpacity={0.8} />
-                      <stop offset="95%" stopColor="#D1FAE5" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.6} />
+                      <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} />
                   <YAxis hide />
                   <RechartsTooltip
-                    cursor={{ stroke: '#8B5CF6', strokeWidth: 2 }}
+                    cursor={{ stroke: '#0ea5e9', strokeWidth: 2 }}
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         return (
@@ -165,7 +164,7 @@ export function HotelDashboard({
                       return null;
                     }}
                   />
-                  <Area type="monotone" dataKey="revenue" stroke="#10b981" strokeWidth={2} fillOpacity={1} fill="url(#colorRev)" />
+                  <Area type="monotone" dataKey="revenue" stroke="#0ea5e9" strokeWidth={2.5} fillOpacity={1} fill="url(#colorRev)" />
                 </AreaChart>
               </ResponsiveContainer>
             </CardContent>
@@ -174,14 +173,14 @@ export function HotelDashboard({
 
         {/* Reservations and Platform Row */}
         <div className="grid grid-cols-1  gap-6">
-          <Card className="border-none shadow-sm">
+          <Card className="border border-border/40 shadow-xs rounded-3xl">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg font-semibold">Reservations</CardTitle>
             </CardHeader>
             <CardContent className="h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={reservationData}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#334155" opacity={0.3} />
                   <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
                   <RechartsTooltip
@@ -192,8 +191,8 @@ export function HotelDashboard({
                           <div className="bg-background border border-border p-3 rounded-lg shadow-xl animate-in zoom-in-95 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] duration-300">
                             <p className="font-bold border-b mb-2 pb-1">{payload[0].payload.day}</p>
                             <div className="flex flex-col gap-1">
-                              <p className="text-emerald-600 text-xs">Booked: <span className="font-bold">{payload[0].value}</span></p>
-                              <p className="text-violet-600 text-xs">Canceled: <span className="font-bold">{payload[1].value}</span></p>
+                              <p className="text-sky-600 dark:text-sky-400 text-xs font-semibold">Booked: <span className="font-bold">{payload[0].value}</span></p>
+                              <p className="text-muted-foreground text-xs">Canceled: <span className="font-bold">{payload[1]?.value ?? 0}</span></p>
                             </div>
                           </div>
                         );
@@ -201,8 +200,8 @@ export function HotelDashboard({
                       return null;
                     }}
                   />
-                  <Bar dataKey="booked" stackId="a" fill="#DCFCE7" barSize={30} />
-                  <Bar dataKey="canceled" stackId="a" fill="#8B5CF6" radius={[4, 4, 0, 0]} barSize={30} />
+                  <Bar dataKey="booked" stackId="a" fill="#0ea5e9" barSize={30} />
+                  <Bar dataKey="canceled" stackId="a" fill="#64748b" radius={[4, 4, 0, 0]} barSize={30} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
